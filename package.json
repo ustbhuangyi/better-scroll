@@ -101,5 +101,8 @@
     "Android >= 4.0",
     "iOS >= 8"
   ],
+  "resolutions": {
+    "webpack": "4.47.0"
+  },
   "name": "better-scroll"
 }
