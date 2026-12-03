@@ -1,6 +1,10 @@
 import React from 'react'
+import { Route } from 'react-router-dom'
 
 import './index.styl'
+
+const sectionAnchorsPath = '/core/section-anchors'
+const SectionAnchors = React.lazy(() => import('./components/section-anchors'))
 
 const examples = [
   {
@@ -31,6 +35,7 @@ const examples = [
     path: '/core/horizontal-rotated',
     name: 'horizontal-rotated(v2.3.0)',
   },
+  { path: sectionAnchorsPath, name: 'linked section anchors' },
 ]
 
 const Core = (props) => {
@@ -52,6 +57,7 @@ const Core = (props) => {
         ))}
       </ul>
       {props.children}
+      <Route exact path={sectionAnchorsPath} component={SectionAnchors} />
     </div>
   )
 }
