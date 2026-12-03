@@ -1,0 +1,65 @@
+.section-anchors
+  --section-height: clamp(180px, 55vh, 400px)
+  overflow auto
+  color #263831
+
+  h2
+    margin 0 0 8px
+
+  p
+    margin 0 0 20px
+
+  .section-catalog
+    display grid
+    grid-template-columns max-content minmax(0, 1fr)
+    max-width 580px
+    border 1px solid #ced9d2
+
+  .section-links
+    display flex
+    flex-direction column
+    align-self start
+    min-width 78px
+
+  button
+    border 0
+    border-left 3px solid transparent
+    padding 12px
+    background #f4f7f4
+    color inherit
+    cursor pointer
+    font inherit
+    text-align left
+
+  button[aria-current='location']
+    border-left-color #126547
+    color #104c38
+    background #dcefe3
+    font-weight bold
+
+  .section-window
+    height var(--section-height)
+    overflow hidden
+    border-left 1px solid #ced9d2
+
+  .section-content
+    position relative
+
+  section
+    padding 12px 16px
+    box-sizing border-box
+
+  section:last-child
+    min-height var(--section-height)
+
+  h3
+    margin 0 0 4px
+
+  ul
+    margin 0
+    padding 0
+    list-style none
+
+  li
+    padding 8px 0
+    border-bottom 1px solid #e3e9e3
