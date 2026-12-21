@@ -15,6 +15,10 @@ const ROUTES = [
         component: lazy(() => import('./pages/core/components/horizontal')),
       },
       {
+        path: '/core/prepend',
+        component: lazy(() => import('./pages/core/components/prepend')),
+      },
+      {
         path: '/core/dynamic-content',
         component: lazy(() =>
           import('./pages/core/components/dynamic-content')

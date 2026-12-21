@@ -12,6 +12,10 @@ const examples = [
     name: 'horizontal',
   },
   {
+    path: '/core/prepend',
+    name: 'prepend and keep position',
+  },
+  {
     path: '/core/dynamic-content',
     name: 'dynamic-content',
   },
