@@ -256,6 +256,49 @@ describe('scroll-bar indicator tests', () => {
     expect(scroll.scrollTo).toBeCalled()
   })
 
+  it.each([0.5, 2])('handles a track scaled by %s', (scale) => {
+    const track = document.createElement('div')
+    scroll.wrapper.appendChild(track)
+    track.appendChild(document.createElement('div'))
+    Object.defineProperties(track, {
+      clientHeight: { value: 200 },
+      offsetHeight: { value: 200 },
+    })
+    track.getBoundingClientRect = () =>
+      ({ top: 20, height: 200 * scale } as DOMRect)
+    addProperties(scroll, { maxScrollY: -600, scrollerHeight: 800 })
+    indicator = new Indicator(scroll, {
+      ...indicatorOptions,
+      wrapper: track,
+      interactive: true,
+      direction: IndicatorDirection.Vertical,
+      scrollbarTrackClickable: true,
+      scrollbarTrackOffsetType: OffsetType.Point,
+      isCustom: false,
+    })
+    indicator.refresh()
+
+    const clientY = 20 + 100 * scale
+    const click = new MouseEvent('click', { clientY })
+    Object.defineProperty(click, 'pageY', { value: clientY })
+    track.dispatchEvent(click)
+    expect(scroll.scrollTo).toHaveBeenCalledWith(0, -400, 300)
+
+    indicator.startHandler()
+    indicator.moveHandler(100 * scale)
+    expect(scroll.scroller.translater.translate).toHaveBeenCalledWith({
+      x: 0,
+      y: -400,
+    })
+
+    indicator.endHandler()
+    indicator.indicatorEl.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, clientY })
+    )
+    expect(scroll.scrollTo).toHaveBeenCalledTimes(1)
+    indicator.destroy()
+  })
+
   it('destroy', () => {
     const parentNode = document.createElement('div')
     parentNode.appendChild(wrapper)
