@@ -60,6 +60,8 @@ interface ScrollInfo {
 export default class Indicator {
   wrapper: HTMLElement
   wrapperRect: DOMRect
+  private dragScale = 1
+  private dragRemainder = 0
   indicatorEl: HTMLElement
   direction: IndicatorDirection
   scrollInfo: ScrollInfo
@@ -197,6 +199,10 @@ export default class Indicator {
   }
 
   private handleClick(e: MouseEvent) {
+    // Releasing the thumb after a drag can also dispatch a bubbling click.
+    if (this.options.interactive && this.indicatorEl.contains(e.target as Node)) {
+      return
+    }
     const newPos = this.calculateclickOffsetPos(e)
     let { x, y } = this.scroll
     x = this.direction === IndicatorDirection.Horizontal ? newPos : x
@@ -204,10 +210,22 @@ export default class Indicator {
     this.scroll.scrollTo(x, y, this.options.scrollbarTrackOffsetTime)
   }
 
+  private measureTrackScale() {
+    this.wrapperRect = this.wrapper.getBoundingClientRect()
+    const { size } = this.keysMap
+    const renderedSize = this.wrapperRect[size]
+    const layoutSize =
+      size === 'height' ? this.wrapper.offsetHeight : this.wrapper.offsetWidth
+    return layoutSize && renderedSize ? renderedSize / layoutSize : 1
+  }
+
   private calculateclickOffsetPos(e: MouseEvent) {
-    const { point: poinKey, domRect: domRectKey } = this.keysMap
     const { scrollbarTrackOffsetType } = this.options
-    const clickPointOffset = e[poinKey] - this.wrapperRect[domRectKey]
+    const scale = this.measureTrackScale()
+    const point =
+      this.direction === IndicatorDirection.Vertical ? e.clientY : e.clientX
+    const clickPointOffset =
+      (point - this.wrapperRect[this.keysMap.domRect]) / scale
     const scrollToWhere =
       clickPointOffset < this.currentPos ? ScrollTo.Up : ScrollTo.Down
     let delta = 0
@@ -372,6 +390,8 @@ export default class Indicator {
   }
 
   startHandler() {
+    this.dragScale = this.measureTrackScale()
+    this.dragRemainder = 0
     this.moved = false
     this.startTime = getNow()
     this.transitionTime()
@@ -381,6 +401,12 @@ export default class Indicator {
   }
 
   moveHandler(delta: number) {
+    if (this.dragScale !== 1) {
+      // Keep fractional movement across events when the track is enlarged.
+      const distance = delta / this.dragScale + this.dragRemainder
+      delta = Math.round(distance)
+      this.dragRemainder = distance - delta
+    }
     if (!this.moved && !this.indicatorNotMoved(delta)) {
       this.moved = true
       this.scroll.scroller.hooks.trigger(
